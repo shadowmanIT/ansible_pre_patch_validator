@@ -1,0 +1,15 @@
+---
+- name: Execute RHEL Patching Workflow
+  hosts: all
+  become: true
+  any_errors_fatal: false 
+  ignore_unreachable: true 
+  roles:
+    - role: pre_patch_validator
+  
+  tasks:
+    - name: Patching Phase
+      ansible.builtin.dnf:
+        name: "*"
+        state: latest
+      when: not ansible_check_mode

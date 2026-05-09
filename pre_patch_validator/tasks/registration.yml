@@ -1,0 +1,15 @@
+---
+- name: Check Subscription Manager Status
+  ansible.builtin.command: subscription-manager status
+  register: rhsm_status
+  changed_when: false
+  # Fails if not registered or if the subscription has expired
+  failed_when: 
+    - "'Overall Status: Current' not in rhsm_status.stdout"
+    - "'Status: Subscribed' not in rhsm_status.stdout"
+
+- name: Verify Identity with Satellite
+  ansible.builtin.command: subscription-manager identity
+  register: rhsm_identity
+  changed_when: false
+  failed_when: rhsm_identity.rc != 0

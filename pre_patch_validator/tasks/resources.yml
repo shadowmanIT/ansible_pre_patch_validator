@@ -1,0 +1,16 @@
+---
+- name: Verify Disk Space for Patches
+  ansible.builtin.assert:
+    that:
+      - (item.size_available / 1024 / 1024) > prepatch_min_free_space_mb
+    fail_msg: "Insufficient space on {{ item.mount }}. Found {{ (item.size_available / 1024 / 1024) | int }} MB."
+  loop: "{{ ansible_facts['mounts'] }}"
+  when: item.mount in ['/', '/var']
+
+- name: Dry-run Download to Verify Connectivity
+  ansible.builtin.dnf:
+    name: "*"
+    state: latest
+    download_only: true
+  register: download_test
+  changed_when: false

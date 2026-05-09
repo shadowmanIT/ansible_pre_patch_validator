@@ -1,0 +1,22 @@
+---
+- name: Clean DNF Metadata Cache
+  ansible.builtin.dnf:
+    clean_metadata: yes
+
+- name: Get List of Enabled Repositories
+  ansible.builtin.command: dnf repolist enabled
+  register: enabled_repos
+  changed_when: false
+
+- name: Validate OS-Specific Repositories
+  ansible.builtin.assert:
+    that:
+      - "item in enabled_repos.stdout"
+    fail_msg: "Required repository {{ item }} is missing or disabled."
+  loop: "{{ prepatch_required_repos[ansible_facts['distribution_major_version']] }}"
+
+- name: Verify DNF Package Database Integrity
+  ansible.builtin.command: dnf check
+  register: dnf_check
+  changed_when: false
+  failed_when: dnf_check.rc != 0

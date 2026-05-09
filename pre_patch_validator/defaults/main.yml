@@ -1,0 +1,12 @@
+---
+# Minimum free space in MB (e.g., 2GB)
+prepatch_min_free_space_mb: 2048
+
+# Repositories required for RHEL 8 and 9
+prepatch_required_repos:
+  "8":
+    - rhel-8-for-x86_64-baseos-rpms
+    - rhel-8-for-x86_64-appstream-rpms
+  "9":
+    - rhel-9-for-x86_64-baseos-rpms
+    - rhel-9-for-x86_64-appstream-rpms

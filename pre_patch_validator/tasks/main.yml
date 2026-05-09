@@ -1,0 +1,39 @@
+---
+- name: 1. Basic Connectivity
+  ansible.builtin.ping:
+  register: ping_result
+  ignore_unreachable: true
+
+- name: Stop processing unreachable hosts
+  ansible.builtin.meta: clear_host_errors
+  # This clears the error state so the play continues for others
+
+- name: 2. Registration Validation
+  block:
+    - ansible.builtin.include_tasks: registration.yml
+  rescue:
+    - name: Mark host as failed validation
+      ansible.builtin.set_fact:
+        pre_patch_failed: true
+      
+- name: 3. Resource & Disk Validation
+  block:
+    - ansible.builtin.include_tasks: resources.yml
+  rescue:
+    - name: Mark host as failed validation
+      ansible.builtin.set_fact:
+        pre_patch_failed: true
+  when: pre_patch_failed is not defined
+
+- name: 4. Repository Validation
+  block:
+    - ansible.builtin.include_tasks: repositories.yml
+  rescue:
+    - name: Mark host as failed validation
+      ansible.builtin.set_fact:
+        pre_patch_failed: true
+  when: pre_patch_failed is not defined
+
+- name: Stop further patching for failed validation hosts
+  ansible.builtin.meta: end_host
+  when: pre_patch_failed | default(false)
